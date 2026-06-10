@@ -1,0 +1,169 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SmartImage from '../components/SmartImage.astro';
+import CTASection from '../components/CTASection.astro';
+import { site, services, stats, values } from '../data/site';
+
+const accentBg: Record<string, string> = {
+  blue: 'bg-blue', teal: 'bg-teal', amber: 'bg-amber', crimson: 'bg-crimson',
+};
+
+const img = (id: string, w = 1200) =>
+  `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=${w}`;
+
+const milestones = [
+  { year: '2018', title: 'The journey begins', body: 'Kash General Suppliers is founded in Nairobi with a single mission — make essential services easier to access and trust.' },
+  { year: '2020', title: 'Food division grows', body: 'We expand into butchery and farm produce, partnering directly with local farmers for fresher, fairer supply.' },
+  { year: '2022', title: 'On the move', body: 'Our transport division launches — long-distance travel, city trips, cab hailing and car hire under one roof.' },
+  { year: '2024', title: 'Stays made simple', body: 'The accommodation network goes nationwide, connecting guests to vetted Airbnbs and hotels across Kenya.' },
+  { year: '2026', title: 'Serving 47 counties', body: 'Today we proudly serve thousands of customers countrywide, with the same care we started with.' },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: `About ${site.shortName}`,
+    url: new URL('/about', site.url).href,
+    about: { '@id': `${site.url}/#organization` },
+  },
+];
+---
+
+<BaseLayout
+  title={`About Us — ${site.shortName}`}
+  description={`Learn the story of ${site.legalName}: a proudly Kenyan multi-service company delivering accommodation, food products and transport with trust, quality and care since ${site.founded}.`}
+  path="/about"
+  keywords={['about Kash General Suppliers', 'Kenyan suppliers company', 'multi-service company Kenya']}
+  jsonLd={jsonLd}
+>
+  <!-- HERO -->
+  <section class="relative overflow-hidden pt-32 pb-14 md:pt-40">
+    <div class="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-sand-100 to-sand-50"></div>
+    <span class="pointer-events-none absolute -left-16 top-24 -z-10 h-72 w-72 rounded-full bg-teal/15 blur-3xl float-slow"></span>
+    <div class="container-x">
+      <nav class="mb-6 flex items-center gap-2 text-sm text-ink-muted" aria-label="Breadcrumb">
+        <a href="/" class="hover:text-ink">Home</a><span aria-hidden="true">/</span><span class="text-ink">About</span>
+      </nav>
+      <div class="grid items-end gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+        <div>
+          <p class="eyebrow animate-fade-up"><span class="h-2 w-2 rounded-full bg-crimson"></span>Our story</p>
+          <h1 class="mt-4 text-[2.5rem] font-extrabold leading-[1.05] text-ink sm:text-5xl md:text-6xl animate-fade-up" style="animation-delay:80ms">
+            Bringing the essentials <span class="text-gradient">together</span>.
+          </h1>
+        </div>
+        <p class="text-lg text-ink-soft animate-fade-up" style="animation-delay:160ms">
+          {site.legalName} is a proudly Kenyan company built to simplify life — uniting
+          accommodation, food supply and transport into one dependable service you can trust.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTRO IMAGE + MISSION -->
+  <section class="container-x py-12 md:py-16">
+    <div class="group reveal">
+      <SmartImage src={img('30689114')} alt="The Kash General Suppliers team at work" accent="blue" eager ratio="21/9" class="rounded-[2rem] shadow-lift" />
+    </div>
+    <div class="mt-14 grid gap-10 md:grid-cols-3">
+      <div class="reveal">
+        <h2 class="text-2xl font-bold text-ink">Our mission</h2>
+      </div>
+      <div class="reveal md:col-span-2" style="--reveal-delay:80ms">
+        <p class="text-xl leading-relaxed text-ink-soft">
+          To make everyday life easier for Kenyans by delivering
+          <strong class="text-ink"> trusted accommodation, quality food and reliable transport</strong>
+          — all from one company that genuinely cares. We believe great service shouldn’t be
+          complicated, and the right partner can make all the difference.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="border-y border-ink/5 bg-white/60">
+    <div class="container-x grid grid-cols-2 gap-6 py-12 md:grid-cols-4">
+      {
+        stats.map((s, i) => (
+          <div class="reveal text-center" style={`--reveal-delay:${i * 80}ms`}>
+            <p class="text-4xl font-extrabold text-ink">{s.value}</p>
+            <p class="mt-1 text-sm text-ink-muted">{s.label}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- VALUES -->
+  <section class="container-x py-20 md:py-28">
+    <div class="mx-auto max-w-2xl text-center reveal">
+      <p class="eyebrow justify-center">What we stand for</p>
+      <h2 class="mt-3 text-4xl font-bold text-ink md:text-5xl">Values we never compromise.</h2>
+    </div>
+    <div class="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        values.map((v, i) => (
+          <div class="reveal card p-7" style={`--reveal-delay:${i * 90}ms`}>
+            <span class={`grid h-12 w-12 place-items-center rounded-2xl ${accentBg[v.accent]} text-lg font-bold text-white`}>
+              {v.title.charAt(0)}
+            </span>
+            <h3 class="mt-5 text-lg font-bold text-ink">{v.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-ink-soft">{v.body}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- TIMELINE -->
+  <section class="bg-white/60 py-20 md:py-28">
+    <div class="container-x">
+      <div class="mx-auto max-w-2xl text-center reveal">
+        <p class="eyebrow justify-center">Our journey</p>
+        <h2 class="mt-3 text-4xl font-bold text-ink md:text-5xl">From one idea to all 47 counties.</h2>
+      </div>
+      <ol class="mx-auto mt-14 max-w-3xl space-y-4">
+        {
+          milestones.map((m, i) => (
+            <li class="reveal flex gap-5" style={`--reveal-delay:${i * 70}ms`}>
+              <div class="flex flex-col items-center">
+                <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-ink text-sm font-bold text-sand-50">
+                  {m.year}
+                </span>
+                {i < milestones.length - 1 && <span class="my-1 w-px flex-1 bg-ink/10"></span>}
+              </div>
+              <div class="card flex-1 p-6">
+                <h3 class="text-lg font-bold text-ink">{m.title}</h3>
+                <p class="mt-1.5 text-ink-soft">{m.body}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- SERVICES RECAP -->
+  <section class="container-x py-20 md:py-24">
+    <div class="mx-auto max-w-2xl text-center reveal">
+      <h2 class="text-3xl font-bold text-ink md:text-4xl">Explore what we do</h2>
+    </div>
+    <div class="mt-10 grid gap-5 md:grid-cols-3">
+      {
+        services.map((s, i) => (
+          <a href={s.href} class="group card reveal flex items-center gap-4 p-6" style={`--reveal-delay:${i * 90}ms`}>
+            <span class={`h-12 w-1.5 rounded-full ${accentBg[s.accent]}`} />
+            <span>
+              <span class="block text-lg font-bold text-ink">{s.title}</span>
+              <span class="mt-1 inline-flex items-center gap-1 text-sm font-medium text-ink-soft">
+                Learn more <span class="transition-transform group-hover:translate-x-1">→</span>
+              </span>
+            </span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <CTASection />
+</BaseLayout>

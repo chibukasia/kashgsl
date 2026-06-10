@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ServiceDetail from '../components/ServiceDetail.astro';
+import { site, services } from '../data/site';
+
+const service = services.find((s) => s.slug === 'food-products')!;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    serviceType: service.title,
+    provider: { '@id': `${site.url}/#organization` },
+    areaServed: { '@type': 'Country', name: 'Kenya' },
+    description: service.metaDescription,
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: service.title,
+      itemListElement: service.subServices.map((sub) => ({
+        '@type': 'Offer',
+        itemOffered: { '@type': 'Service', name: sub.title, description: sub.description },
+      })),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: site.url },
+      { '@type': 'ListItem', position: 2, name: service.title, item: new URL(service.href, site.url).href },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={service.metaTitle}
+  description={service.metaDescription}
+  path={service.href}
+  keywords={service.keywords}
+  jsonLd={jsonLd}
+>
+  <ServiceDetail service={service} />
+</BaseLayout>

@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { services } from '../data/site';
+
+const accentBg: Record<string, string> = {
+  blue: 'bg-blue', teal: 'bg-teal', amber: 'bg-amber', crimson: 'bg-crimson',
+};
+---
+
+<BaseLayout
+  title="Page not found"
+  description="Sorry, we couldn’t find that page. Explore Kash General Suppliers' accommodation, food and transport services instead."
+  noindex={true}
+>
+  <section class="relative grid min-h-[70vh] place-items-center overflow-hidden pt-32 pb-20">
+    <span class="pointer-events-none absolute -left-16 top-24 -z-10 h-72 w-72 rounded-full bg-blue/15 blur-3xl float-slow"></span>
+    <span class="pointer-events-none absolute -right-10 bottom-10 -z-10 h-72 w-72 rounded-full bg-amber/15 blur-3xl float-med"></span>
+    <div class="container-x text-center">
+      <p class="text-[6rem] font-extrabold leading-none text-gradient sm:text-[9rem]">404</p>
+      <h1 class="mt-2 text-3xl font-bold text-ink md:text-4xl">This page took a detour.</h1>
+      <p class="mx-auto mt-4 max-w-md text-lg text-ink-soft">
+        We couldn’t find what you were looking for — but we can still help you with a stay, a supply or a ride.
+      </p>
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
+        <a href="/" class="btn btn-primary">Back to home</a>
+        <a href="/contact" class="btn btn-ghost">Contact us</a>
+      </div>
+      <div class="mt-10 flex flex-wrap justify-center gap-3">
+        {
+          services.map((s) => (
+            <a href={s.href} class="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white/70 px-4 py-2 text-sm font-medium text-ink-soft transition hover:-translate-y-0.5 hover:text-ink">
+              <span class={`h-2 w-2 rounded-full ${accentBg[s.accent]}`} />
+              {s.title}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>

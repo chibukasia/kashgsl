@@ -1,0 +1,105 @@
+---
+import { site, nav, services } from '../data/site';
+import Logo from './Logo.astro';
+
+const year = 2026;
+---
+
+<footer class="relative mt-24 overflow-hidden bg-ink text-sand-100">
+  <!-- Decorative brand bar -->
+  <div class="grid grid-cols-4 h-1.5">
+    <span class="bg-blue"></span>
+    <span class="bg-teal"></span>
+    <span class="bg-amber"></span>
+    <span class="bg-crimson"></span>
+  </div>
+
+  <div class="container-x py-16">
+    <div class="grid gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+      <div>
+        <div class="rounded-2xl bg-sand-50 px-3 py-2 inline-block">
+          <Logo />
+        </div>
+        <p class="mt-5 max-w-sm text-sm leading-relaxed text-sand-100/70">
+          {site.description}
+        </p>
+        <div class="mt-6 flex gap-3">
+          {
+            Object.entries(site.social).map(([key, url]) => (
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={key}
+                class="grid h-10 w-10 place-items-center rounded-full border border-white/15 text-sand-100/80 transition hover:border-amber hover:text-amber hover:-translate-y-0.5"
+              >
+                <span class="text-xs font-semibold capitalize">{key.slice(0, 2)}</span>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+
+      <div>
+        <h3 class="text-sm font-semibold uppercase tracking-wider text-sand-100/50">Company</h3>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          {
+            nav.map((item) => (
+              <li>
+                <a href={item.href} class="text-sand-100/80 transition hover:text-amber">
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-sm font-semibold uppercase tracking-wider text-sand-100/50">Services</h3>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          {
+            services.map((s) => (
+              <li>
+                <a href={s.href} class="text-sand-100/80 transition hover:text-amber">
+                  {s.title}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-sm font-semibold uppercase tracking-wider text-sand-100/50">Get in touch</h3>
+        <ul class="mt-4 space-y-3 text-sm text-sand-100/80">
+          <li>
+            <a href={`tel:${site.phoneHref}`} class="transition hover:text-amber">
+              {site.phoneDisplay}
+            </a>
+          </li>
+          <li>
+            <a href={`https://wa.me/${site.whatsappHref}`} class="transition hover:text-amber">
+              WhatsApp: {site.whatsappDisplay}
+            </a>
+          </li>
+          <li>
+            <a href={`mailto:${site.email}`} class="transition hover:text-amber">
+              {site.email}
+            </a>
+          </li>
+          <li class="pt-1 text-sand-100/60">
+            {site.address.street}, {site.address.city}<br />
+            {site.address.country}
+          </li>
+          <li class="text-sand-100/60">{site.hours}</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-14 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-sand-100/50 sm:flex-row sm:items-center sm:justify-between">
+      <p>© {year} {site.legalName}. All rights reserved.</p>
+      <p>Proudly Kenyan 🇰🇪 — serving all 47 counties.</p>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,57 @@
+---
+/**
+ * KASH wordmark — recreated as crisp inline SVG from the brand logo.
+ * Four colored tiles (blue / teal / amber / crimson) on a warm cream chip.
+ * Scales perfectly and loads instantly (no image request).
+ */
+interface Props {
+  class?: string;
+  withText?: boolean;
+}
+const { class: className = '', withText = true } = Astro.props;
+const tiles = [
+  { c: '#2c5f8a', l: 'K' },
+  { c: '#4fb8a8', l: 'A' },
+  { c: '#e8a33d', l: 'S' },
+  { c: '#c8443a', l: 'H' },
+];
+---
+
+<span class={`inline-flex items-center gap-2.5 ${className}`} aria-label="Kash General Suppliers">
+  <svg
+    viewBox="0 0 184 56"
+    role="img"
+    aria-hidden="true"
+    class="h-9 w-auto drop-shadow-sm"
+    width="184"
+    height="56"
+  >
+    {
+      tiles.map((t, i) => (
+        <g transform={`translate(${i * 45}, 0)`}>
+          <rect x="2" y="4" width="40" height="48" rx="7" fill={t.c} />
+          <rect x="2" y="40" width="40" height="12" rx="6" fill="rgba(0,0,0,0.18)" />
+          <text
+            x="22"
+            y="34"
+            text-anchor="middle"
+            font-family="'Sora Variable', system-ui, sans-serif"
+            font-size="26"
+            font-weight="800"
+            fill="#fff"
+          >
+            {t.l}
+          </text>
+        </g>
+      ))
+    }
+  </svg>
+  {
+    withText && (
+      <span class="hidden sm:flex flex-col leading-none">
+        <span class="font-display text-[0.95rem] font-bold tracking-tight text-ink">Kash General</span>
+        <span class="text-[0.7rem] font-medium tracking-[0.18em] uppercase text-ink-muted">Suppliers Ltd</span>
+      </span>
+    )
+  }
+</span>

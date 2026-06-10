@@ -1,0 +1,56 @@
+---
+/**
+ * Lazy, responsive image sitting on a themed gradient placeholder.
+ * If the photo is slow or fails to load on a poor network, the
+ * gradient still reads as an intentional, branded surface.
+ */
+interface Props {
+  src: string;
+  alt: string;
+  class?: string;
+  accent?: 'blue' | 'teal' | 'amber' | 'crimson';
+  eager?: boolean;
+  ratio?: string; // e.g. "16/10"
+  sizes?: string;
+}
+
+const {
+  src,
+  alt,
+  class: className = '',
+  accent = 'blue',
+  eager = false,
+  ratio = '16/10',
+  sizes = '(max-width: 768px) 100vw, 50vw',
+} = Astro.props;
+
+const gradients: Record<string, string> = {
+  blue: 'linear-gradient(135deg,#2c5f8a,#1d3f5e)',
+  teal: 'linear-gradient(135deg,#4fb8a8,#2f8576)',
+  amber: 'linear-gradient(135deg,#e8a33d,#c47e1c)',
+  crimson: 'linear-gradient(135deg,#c8443a,#9c2e26)',
+};
+
+// Build a small srcset from the Unsplash base URL (swap the width param).
+const widths = [480, 768, 1024, 1400];
+const makeUrl = (w: number) => src.replace(/w=\d+/, `w=${w}`);
+const srcset = src.includes('w=') ? widths.map((w) => `${makeUrl(w)} ${w}w`).join(', ') : undefined;
+---
+
+<div
+  class={`media ${className}`}
+  style={`aspect-ratio:${ratio};background:${gradients[accent]}`}
+>
+  <img
+    src={src}
+    srcset={srcset}
+    sizes={sizes}
+    alt={alt}
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+    fetchpriority={eager ? 'high' : 'auto'}
+    width="800"
+    height="500"
+    data-smart-img
+  />
+</div>

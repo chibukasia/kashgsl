@@ -1,0 +1,104 @@
+---
+import { site } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Path-only canonical, e.g. "/about". Defaults to current path. */
+  path?: string;
+  image?: string;
+  keywords?: string[];
+  type?: 'website' | 'article';
+  /** Extra JSON-LD objects to inject (already plain objects). */
+  jsonLd?: Record<string, any>[];
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  path,
+  image = '/og-image.png',
+  keywords = [],
+  type = 'website',
+  jsonLd = [],
+  noindex = false,
+} = Astro.props;
+
+const canonicalPath = path ?? Astro.url.pathname;
+const canonical = new URL(canonicalPath, site.url).href;
+const ogImage = new URL(image, site.url).href;
+const fullTitle = title.includes(site.shortName) ? title : `${title} | ${site.shortName}`;
+
+// Organization + LocalBusiness graph is always present.
+const orgLd = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  '@id': `${site.url}/#organization`,
+  name: site.legalName,
+  alternateName: site.shortName,
+  description: site.description,
+  url: site.url,
+  email: site.email,
+  telephone: site.phoneDisplay,
+  foundingDate: site.founded,
+  image: ogImage,
+  logo: new URL('/favicon.svg', site.url).href,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.address.street,
+    addressLocality: site.address.city,
+    addressRegion: site.address.region,
+    addressCountry: site.address.countryCode,
+  },
+  areaServed: { '@type': 'Country', name: 'Kenya' },
+  openingHours: 'Mo-Sa 07:00-20:00',
+  sameAs: Object.values(site.social),
+};
+
+const websiteLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${site.url}/#website`,
+  url: site.url,
+  name: site.name,
+  description: site.description,
+  publisher: { '@id': `${site.url}/#organization` },
+  inLanguage: 'en-KE',
+};
+
+const graphs = [orgLd, websiteLd, ...jsonLd];
+---
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+{keywords.length > 0 && <meta name="keywords" content={keywords.join(', ')} />}
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+<meta name="author" content={site.name} />
+
+<!-- Open Graph -->
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={site.shortName} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:alt" content={`${site.shortName} — ${title}`} />
+<meta property="og:locale" content="en_KE" />
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+<!-- Structured data -->
+{
+  graphs.map((g) => (
+    <script type="application/ld+json" set:html={JSON.stringify(g)} />
+  ))
+}

@@ -1,0 +1,168 @@
+---
+import { site, services } from '../data/site';
+
+/**
+ * Web3Forms contact form — posts directly to Web3Forms, which relays the
+ * submission to {site.email}. Keeps the site 100% static (no backend).
+ * Get a free access key at https://web3forms.com and set site.web3formsKey.
+ */
+const subjects = ['General enquiry', ...services.map((s) => s.title), 'Partnership', 'Careers'];
+---
+
+<form id="contact-form" class="space-y-5" novalidate>
+  <!-- Web3Forms config -->
+  <input type="hidden" name="access_key" value={site.web3formsKey} />
+  <input type="hidden" name="subject" value="New enquiry from kashgeneralsuppliers.co.ke" />
+  <input type="hidden" name="from_name" value="Kash General Suppliers Website" />
+  <input type="checkbox" name="botcheck" class="hidden" style="display:none" tabindex="-1" autocomplete="off" />
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div>
+      <label for="name" class="mb-1.5 block text-sm font-medium text-ink">Full name</label>
+      <input
+        id="name"
+        name="name"
+        type="text"
+        required
+        autocomplete="name"
+        placeholder="Jane Wanjiku"
+        class="form-field"
+      />
+    </div>
+    <div>
+      <label for="email" class="mb-1.5 block text-sm font-medium text-ink">Email address</label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        required
+        autocomplete="email"
+        placeholder="you@example.com"
+        class="form-field"
+      />
+    </div>
+  </div>
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div>
+      <label for="phone" class="mb-1.5 block text-sm font-medium text-ink">Phone / WhatsApp</label>
+      <input
+        id="phone"
+        name="phone"
+        type="tel"
+        autocomplete="tel"
+        placeholder="+254 7XX XXX XXX"
+        class="form-field"
+      />
+    </div>
+    <div>
+      <label for="topic" class="mb-1.5 block text-sm font-medium text-ink">I'm interested in</label>
+      <select id="topic" name="topic" class="form-field">
+        {subjects.map((s) => <option value={s}>{s}</option>)}
+      </select>
+    </div>
+  </div>
+
+  <div>
+    <label for="message" class="mb-1.5 block text-sm font-medium text-ink">How can we help?</label>
+    <textarea
+      id="message"
+      name="message"
+      rows="5"
+      required
+      placeholder="Tell us a little about what you need…"
+      class="form-field resize-none"
+    ></textarea>
+  </div>
+
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+    <button type="submit" class="btn btn-primary w-full sm:w-auto" data-submit>
+      <span data-label>Send message</span>
+      <svg class="hidden" data-spinner width="18" height="18" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" opacity="0.25"/>
+        <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+          <animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="0.7s" repeatCount="indefinite"/>
+        </path>
+      </svg>
+    </button>
+    <p class="text-xs text-ink-muted">
+      We typically reply within a few hours during business hours.
+    </p>
+  </div>
+
+  <p id="form-status" role="status" aria-live="polite" class="hidden rounded-2xl px-4 py-3 text-sm font-medium"></p>
+</form>
+
+<style>
+  .form-field {
+    width: 100%;
+    border-radius: 1rem;
+    border: 1.5px solid rgba(22, 36, 46, 0.12);
+    background: #fff;
+    padding: 0.8rem 1rem;
+    font-size: 0.95rem;
+    color: var(--color-ink);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .form-field::placeholder { color: var(--color-ink-muted); }
+  .form-field:focus {
+    outline: none;
+    border-color: var(--color-blue);
+    box-shadow: 0 0 0 4px rgba(44, 95, 138, 0.12);
+  }
+  .form-field[aria-invalid='true'] {
+    border-color: var(--color-crimson);
+    box-shadow: 0 0 0 4px rgba(200, 68, 58, 0.1);
+  }
+</style>
+
+<script>
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  const status = document.getElementById('form-status');
+
+  const showStatus = (msg: string, ok: boolean) => {
+    if (!status) return;
+    status.textContent = msg;
+    status.classList.remove('hidden');
+    status.style.background = ok ? 'rgba(79,184,168,0.14)' : 'rgba(200,68,58,0.12)';
+    status.style.color = ok ? '#2f8576' : '#9c2e26';
+  };
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+
+    const btn = form.querySelector('[data-submit]') as HTMLButtonElement;
+    const label = form.querySelector('[data-label]') as HTMLElement;
+    const spinner = form.querySelector('[data-spinner]') as HTMLElement;
+    btn.disabled = true;
+    label.textContent = 'Sending…';
+    spinner.classList.remove('hidden');
+
+    try {
+      const data = new FormData(form);
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: data,
+      });
+      const json = await res.json();
+
+      if (res.ok && json.success) {
+        showStatus('✅ Thank you! Your message has been sent — we’ll be in touch shortly.', true);
+        form.reset();
+      } else {
+        showStatus('⚠️ ' + (json.message || 'Something went wrong. Please try again or call us.'), false);
+      }
+    } catch {
+      showStatus('⚠️ Network error. Please check your connection and try again.', false);
+    } finally {
+      btn.disabled = false;
+      label.textContent = 'Send message';
+      spinner.classList.add('hidden');
+    }
+  });
+</script>
